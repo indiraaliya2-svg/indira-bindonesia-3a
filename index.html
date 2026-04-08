@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petualangan Mencari Jawaban</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+html, body { height: 100%; margin: 0; overflow: auto; }
+body { font-family: 'Nunito', sans-serif; }
+.font-bubble { font-family: 'Bubblegum Sans', cursive; }
+
+.bg-game {
+  background: linear-gradient(135deg, #4FC3F7 0%, #81D4FA 25%, #AED581 50%, #FFF176 75%, #FFD54F 100%);
+  background-size: 400% 400%;
+  animation: gradientShift 12s ease infinite;
+}
+@keyframes gradientShift {
+  0%,100%{background-position:0% 50%}50%{background-position:100% 50%}
+}
+
+.cloud {
+  position: absolute; background: white; border-radius: 50px; opacity: 0.6;
+  animation: floatCloud linear infinite;
+}
+@keyframes floatCloud {
+  from{transform:translateX(-200px)}to{transform:translateX(calc(100vw + 200px))}
+}
+
+.bounce-in { animation: bounceIn 0.6s cubic-bezier(0.68,-0.55,0.27,1.55); }
+@keyframes bounceIn {
+  0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}
+}
+
+.shake { animation: shake 0.5s; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}
+}
+
+.pop { animation: pop 0.3s ease; }
+@keyframes pop {
+  0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}
+}
+
+.star-float { animation: starFloat 1.5s ease-out forwards; position: fixed; pointer-events: none; z-index: 9999; font-size: 2rem; }
+@keyframes starFloat {
+  0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-120px) scale(0.3)}
+}
+
+.drag-item {
+  cursor: grab; user-select: none; touch-action: none; transition: transform 0.15s, box-shadow 0.15s;
+}
+.drag-item:active { cursor: grabbing; transform: scale(1.08); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+
+.drop-zone { min-height: 44px; transition: all 0.2s; border: 3px dashed #90CAF5; border-radius: 14px; }
+.drop-zone.over { border-color: #4CAF50; background: rgba(76,175,80,0.1); transform: scale(1.03); }
+.drop-zone.correct { border-color: #4CAF50; background: rgba(76,175,80,0.15); border-style: solid; }
+
+.text-word { cursor: pointer; padding: 2px 4px; border-radius: 6px; transition: all 0.2s; display: inline; }
+.text-word:hover { background: rgba(255,235,59,0.4); }
+.text-word.correct-word { background: #A5D6A7; color: #1B5E20; font-weight: 700; }
+.text-word.wrong-word { background: #EF9A9A; animation: shake 0.4s; }
+
+.mc-btn {
+  transition: all 0.2s; cursor: pointer; border: 3px solid #E0E0E0;
+}
+.mc-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); border-color: #64B5F6; }
+.mc-btn.mc-correct { border-color: #4CAF50; background: #C8E6C9 !important; }
+.mc-btn.mc-wrong { border-color: #F44336; background: #FFCDD2 !important; }
+
+.progress-fill { transition: width 0.5s ease; }
+
+.final-star {
+  position: absolute; font-size: 1.5rem; animation: twinkle 1.5s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,100%{opacity:0.3;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}
+}
+
+.confetti { position: fixed; width: 10px; height: 10px; z-index: 9999; pointer-events: none; animation: confettiFall linear forwards; }
+@keyframes confettiFall {
+  0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(100%) rotate(720deg)}
+}
+
+.scene-card {
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1); max-width: 900px; width: 95%; margin: 0 auto;
+}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-game"><!-- Clouds -->
+  <div class="cloud" style="width:120px;height:40px;top:8%;animation-duration:25s;animation-delay:0s;"></div>
+  <div class="cloud" style="width:80px;height:30px;top:15%;animation-duration:30s;animation-delay:5s;"></div>
+  <div class="cloud" style="width:100px;height:35px;top:5%;animation-duration:20s;animation-delay:10s;"></div><!-- Characters -->
+  <div style="position:fixed;bottom:10px;left:10px;font-size:2.5rem;opacity:0.5;z-index:1;">
+   🧒👧
+  </div>
+  <div style="position:fixed;bottom:10px;right:10px;font-size:2.5rem;opacity:0.5;z-index:1;">
+   🐱📚
+  </div>
+  <div id="app" class="h-full w-full flex flex-col items-center p-3 relative z-10" style="overflow-y:auto;"><!-- Header -->
+   <header class="w-full max-w-[900px] flex items-center justify-between mb-3 px-2">
+    <div class="flex items-center gap-2"><span class="text-3xl">📚</span>
+     <h1 id="mainTitle" class="font-bubble text-xl md:text-2xl text-white drop-shadow-lg">Petualangan Mencari Jawaban</h1>
+    </div>
+    <div class="flex items-center gap-3">
+     <div id="scoreDisplay" class="bg-white/90 rounded-full px-4 py-1 font-bold text-lg shadow flex items-center gap-1">
+      ⭐ <span id="scoreNum">0</span>
+     </div><button id="musicToggle" onclick="toggleMusic()" class="bg-white/90 rounded-full w-10 h-10 flex items-center justify-center shadow text-xl hover:scale-110 transition-transform" aria-label="Toggle musik"> 🎵 </button>
+    </div>
+   </header><!-- Progress Bar -->
+   <div id="progressWrap" class="w-full max-w-[900px] mb-3 px-2 hidden">
+    <div class="bg-white/50 rounded-full h-4 overflow-hidden shadow-inner">
+     <div id="progressBar" class="progress-fill h-full bg-gradient-to-r from-green-400 to-emerald-500 rounded-full" style="width:0%"></div>
+    </div>
+    <p id="progressText" class="text-white text-sm text-center mt-1 drop-shadow font-semibold"></p>
+   </div><!-- Screens -->
+   <div id="screenStart" class="scene-card p-6 md:p-8 bounce-in text-center">
+    <div class="text-6xl mb-4">
+     🎮
+    </div>
+    <h2 class="font-bubble text-3xl md:text-4xl text-blue-600 mb-3">Ayo Bermain! 🌟</h2>
+    <p class="text-gray-600 text-lg mb-2">Baca cerita tentang Siti dan kucing kecil 🐱</p>
+    <p class="text-gray-600 mb-4">Jawab pertanyaan di 3 permainan seru!</p>
+    <div class="flex justify-center gap-4 mb-6 text-4xl"><span class="bounce-in" style="animation-delay:0.1s">🧩</span> <span class="bounce-in" style="animation-delay:0.2s">🔍</span> <span class="bounce-in" style="animation-delay:0.3s">🎯</span>
+    </div><button onclick="startGame()" class="bg-gradient-to-r from-yellow-400 to-orange-400 hover:from-yellow-500 hover:to-orange-500 text-white font-bold text-xl px-10 py-4 rounded-full shadow-lg hover:scale-105 transition-all"> Mulai! 🚀 </button>
+   </div>
+   <div id="screenStory" class="scene-card p-5 md:p-7 hidden">
+    <h2 class="font-bubble text-2xl text-blue-600 mb-3 text-center">📖 Baca Ceritanya Dulu!</h2>
+    <div class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-4 md:p-5 text-lg leading-relaxed text-gray-700 mb-4">
+     <p>"Siti sedang bermain di depan rumahnya pada pagi hari. Tiba-tiba, ia melihat seekor kucing yang tampak lapar dan lemah. Kucing itu duduk diam di dekat pagar. Siti merasa kasihan, lalu ia masuk ke rumah untuk mengambil makanan. Setelah itu, Siti memberikan makanan kepada kucing tersebut. Kucing itu makan dengan lahap dan terlihat sangat senang. Siti pun tersenyum melihatnya." 🐱😊</p>
+    </div>
+    <div class="text-center"><button onclick="showGame1()" class="bg-gradient-to-r from-green-400 to-teal-400 hover:from-green-500 hover:to-teal-500 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:scale-105 transition-all"> Siap! Mulai Permainan 1 🧩 </button>
+    </div>
+   </div><!-- GAME 1: Drag & Drop -->
+   <div id="screenGame1" class="scene-card p-4 md:p-6 hidden">
+    <h2 class="font-bubble text-xl md:text-2xl text-purple-600 mb-2 text-center">🧩 Permainan 1: Seret Jawaban!</h2>
+    <details class="bg-yellow-50 border border-yellow-200 rounded-xl mb-3"><summary class="p-3 cursor-pointer font-semibold text-yellow-800">📖 Lihat Cerita</summary>
+     <p class="p-3 pt-0 text-gray-700 text-sm leading-relaxed">"Siti sedang bermain di depan rumahnya pada pagi hari. Tiba-tiba, ia melihat seekor kucing yang tampak lapar dan lemah. Kucing itu duduk diam di dekat pagar. Siti merasa kasihan, lalu ia masuk ke rumah untuk mengambil makanan. Setelah itu, Siti memberikan makanan kepada kucing tersebut. Kucing itu makan dengan lahap dan terlihat sangat senang. Siti pun tersenyum melihatnya." 🐱😊</p>
+    </details>
+    <div class="grid md:grid-cols-2 gap-4">
+     <div id="g1Questions" class="space-y-3"></div>
+     <div>
+      <p class="font-bold text-gray-500 mb-2 text-center">Seret jawaban ke pertanyaan 👇</p>
+      <div id="g1Answers" class="flex flex-wrap gap-2 justify-center"></div>
+     </div>
+    </div>
+    <div id="g1Next" class="text-center mt-4 hidden"><button onclick="showGame2()" class="bg-gradient-to-r from-blue-400 to-indigo-400 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:scale-105 transition-all"> Permainan 2 🔍 → </button>
+    </div>
+   </div><!-- GAME 2: Find in Text -->
+   <div id="screenGame2" class="scene-card p-4 md:p-6 hidden">
+    <h2 class="font-bubble text-xl md:text-2xl text-teal-600 mb-2 text-center">🔍 Permainan 2: Temukan di Teks!</h2>
+    <div id="g2Story" class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-4 text-lg leading-loose text-gray-700 mb-3"></div>
+    <div id="g2Question" class="bg-blue-50 border-2 border-blue-200 rounded-xl p-3 text-center font-bold text-blue-800 text-lg mb-2"></div>
+    <p id="g2Hint" class="text-center text-gray-400 text-sm"></p>
+    <div id="g2Next" class="text-center mt-4 hidden"><button onclick="showGame3()" class="bg-gradient-to-r from-orange-400 to-pink-400 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:scale-105 transition-all"> Permainan 3 🎯 → </button>
+    </div>
+   </div><!-- GAME 3: Multiple Choice -->
+   <div id="screenGame3" class="scene-card p-4 md:p-6 hidden">
+    <h2 class="font-bubble text-xl md:text-2xl text-orange-600 mb-2 text-center">🎯 Permainan 3: Pilihan Ganda!</h2>
+    <details class="bg-yellow-50 border border-yellow-200 rounded-xl mb-3"><summary class="p-3 cursor-pointer font-semibold text-yellow-800">📖 Lihat Cerita</summary>
+     <p class="p-3 pt-0 text-gray-700 text-sm leading-relaxed">"Siti sedang bermain di depan rumahnya pada pagi hari. Tiba-tiba, ia melihat seekor kucing yang tampak lapar dan lemah. Kucing itu duduk diam di dekat pagar. Siti merasa kasihan, lalu ia masuk ke rumah untuk mengambil makanan. Setelah itu, Siti memberikan makanan kepada kucing tersebut. Kucing itu makan dengan lahap dan terlihat sangat senang. Siti pun tersenyum melihatnya." 🐱😊</p>
+    </details>
+    <div id="g3Question" class="text-center font-bold text-lg text-gray-800 mb-3"></div>
+    <div id="g3Options" class="grid gap-3 max-w-lg mx-auto"></div>
+    <div id="g3Next" class="text-center mt-4 hidden"></div>
+   </div><!-- Final Screen -->
+   <div id="screenFinal" class="scene-card p-6 md:p-8 hidden text-center relative overflow-hidden">
+    <div id="finalStars"></div>
+    <div class="text-6xl mb-3 bounce-in">
+     🏆
+    </div>
+    <h2 class="font-bubble text-3xl text-yellow-600 mb-2">Permainan Selesai!</h2>
+    <p class="text-gray-600 text-lg mb-1">Skor Kamu:</p>
+    <div id="finalScore" class="font-bubble text-6xl text-blue-600 mb-3"></div>
+    <p id="finalMsg" class="text-xl mb-4"></p>
+    <div class="flex justify-center gap-4 flex-wrap"><button onclick="restartGame()" class="bg-gradient-to-r from-green-400 to-teal-400 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:scale-105 transition-all"> 🔁 Main Lagi </button>
+    </div>
+   </div>
+  </div>
+  <script>
+// === CONFIG & STATE ===
+const defaultConfig = {
+  game_title: 'Petualangan Mencari Jawaban',
+  background_color: '#4FC3F7',
+  surface_color: '#FFFFFF',
+  text_color: '#333333',
+  primary_action_color: '#FF9800',
+  secondary_action_color: '#4CAF50',
+  font_family: 'Nunito',
+  font_size: 18
+};
+
+let score = 0;
+let totalQuestions = 15;
+let answeredCount = 0;
+let musicOn = false;
+let audioCtx = null;
+
+// === AUDIO (Web Audio API) ===
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, duration, type='sine', vol=0.3) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = vol;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playCorrectSound() {
+  playTone(880, 0.15, 'sine', 0.3);
+  setTimeout(() => playTone(1100, 0.15, 'sine', 0.3), 100);
+  setTimeout(() => playTone(1320, 0.3, 'sine', 0.25), 200);
+}
+
+function playWrongSound() {
+  playTone(300, 0.2, 'sawtooth', 0.2);
+  setTimeout(() => playTone(200, 0.3, 'sawtooth', 0.15), 150);
+}
+
+let bgInterval = null;
+function startBgMusic() {
+  if (bgInterval) return;
+  const notes = [523, 587, 659, 698, 784, 698, 659, 587];
+  let i = 0;
+  bgInterval = setInterval(() => {
+    if (musicOn) {
+      playTone(notes[i % notes.length], 0.25, 'triangle', 0.08);
+      i++;
+    }
+  }, 350);
+}
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  document.getElementById('musicToggle').textContent = musicOn ? '🔊' : '🔇';
+  if (musicOn) { getAudioCtx(); startBgMusic(); }
+}
+
+// === SCORE ===
+function addScore(pts) {
+  score += pts;
+  const el = document.getElementById('scoreNum');
+  el.textContent = score;
+  el.parentElement.classList.add('pop');
+  setTimeout(() => el.parentElement.classList.remove('pop'), 300);
+  answeredCount++;
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = Math.round((answeredCount / totalQuestions) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answeredCount}/${totalQuestions} soal dijawab`;
+}
+
+function spawnStar(x, y) {
+  const s = document.createElement('div');
+  s.className = 'star-float';
+  s.textContent = '⭐';
+  s.style.left = x + 'px';
+  s.style.top = y + 'px';
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 1500);
+}
+
+// === NAVIGATION ===
+function hideAll() {
+  ['screenStart','screenStory','screenGame1','screenGame2','screenGame3','screenFinal'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+}
+
+function showScreen(id) {
+  hideAll();
+  const el = document.getElementById(id);
+  el.classList.remove('hidden');
+  el.classList.add('bounce-in');
+  setTimeout(() => el.classList.remove('bounce-in'), 600);
+}
+
+function startGame() {
+  score = 0; answeredCount = 0;
+  document.getElementById('scoreNum').textContent = '0';
+  document.getElementById('progressWrap').classList.remove('hidden');
+  updateProgress();
+  showScreen('screenStory');
+}
+
+function restartGame() {
+  document.getElementById('progressWrap').classList.add('hidden');
+  showScreen('screenStart');
+}
+
+// === GAME 1: DRAG & DROP ===
+const g1Data = [
+  { q: '1. Siapa tokoh dalam cerita?', a: 'Siti' },
+  { q: '2. Apa yang dilihat Siti?', a: 'Kucing lapar dan lemah' },
+  { q: '3. Di mana Siti melihat kucing?', a: 'Di depan rumah dekat pagar' },
+  { q: '4. Apa yang dilakukan Siti?', a: 'Memberi makanan kepada kucing' },
+  { q: '5. Bagaimana keadaan kucing setelah diberi makan?', a: 'Senang dan makan dengan lahap' },
+];
+const g1Distractors = ['Bermain bola', 'Di sekolah', 'Burung kecil'];
+let g1Correct = 0;
+
+function showGame1() {
+  showScreen('screenGame1');
+  document.getElementById('g1Next').classList.add('hidden');
+  g1Correct = 0;
+  const qC = document.getElementById('g1Questions');
+  const aC = document.getElementById('g1Answers');
+  qC.innerHTML = '';
+  aC.innerHTML = '';
+
+  g1Data.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.innerHTML = `<p class="font-semibold text-gray-700 text-sm mb-1">${item.q}</p>
+      <div class="drop-zone flex items-center justify-center p-2 text-gray-400 text-sm" id="drop${i}" data-answer="${item.a}">Seret jawaban ke sini</div>`;
+    qC.appendChild(div);
+  });
+
+  const allAns = [...g1Data.map(d => d.a), ...g1Distractors];
+  shuffle(allAns).forEach((ans, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'drag-item bg-gradient-to-r from-blue-100 to-purple-100 border-2 border-blue-300 rounded-xl px-4 py-2 text-sm font-semibold text-blue-800 shadow';
+    chip.textContent = ans;
+    chip.id = 'drag' + i;
+    chip.draggable = true;
+    chip.setAttribute('data-value', ans);
+
+    chip.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', ans);
+      e.dataTransfer.setData('dragId', chip.id);
+      chip.style.opacity = '0.5';
+    });
+    chip.addEventListener('dragend', () => chip.style.opacity = '1');
+
+    // Touch support
+    let touchClone = null;
+    chip.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      touchClone = chip.cloneNode(true);
+      touchClone.style.position = 'fixed';
+      touchClone.style.zIndex = '9999';
+      touchClone.style.pointerEvents = 'none';
+      touchClone.style.opacity = '0.8';
+      touchClone.style.width = chip.offsetWidth + 'px';
+      document.body.appendChild(touchClone);
+      moveTouchClone(t);
+    }, {passive: true});
+    chip.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (touchClone) moveTouchClone(e.touches[0]);
+    }, {passive: false});
+    chip.addEventListener('touchend', e => {
+      if (touchClone) { touchClone.remove(); touchClone = null; }
+      const t = e.changedTouches[0];
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      if (el && el.classList.contains('drop-zone')) {
+        handleDrop(el, ans, chip);
+      }
+    });
+
+    aC.appendChild(chip);
+  });
+
+  // Drop zones
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('over');
+      const val = e.dataTransfer.getData('text/plain');
+      const dragId = e.dataTransfer.getData('dragId');
+      const chip = document.getElementById(dragId);
+      handleDrop(zone, val, chip);
+    });
+  });
+}
+
+function moveTouchClone(t) {
+  const cl = document.querySelector('[style*="z-index: 9999"]') || document.querySelector('div[style*="zIndex"]');
+  if (!cl) return;
+  // find the fixed clone
+  document.querySelectorAll('body > .drag-item').forEach(el => {
+    if (el.style.position === 'fixed') {
+      el.style.left = (t.clientX - 40) + 'px';
+      el.style.top = (t.clientY - 20) + 'px';
+    }
+  });
+}
+
+function handleDrop(zone, val, chip) {
+  if (zone.classList.contains('correct')) return;
+  if (zone.dataset.answer === val) {
+    zone.textContent = val;
+    zone.classList.add('correct');
+    zone.classList.add('bounce-in');
+    if (chip) chip.style.display = 'none';
+    playCorrectSound();
+    addScore(10);
+    const rect = zone.getBoundingClientRect();
+    spawnStar(rect.left + rect.width/2, rect.top);
+    g1Correct++;
+    if (g1Correct >= 5) {
+      setTimeout(() => document.getElementById('g1Next').classList.remove('hidden'), 500);
+    }
+  } else {
+    zone.classList.add('shake');
+    playWrongSound();
+    addScore(0);
+    setTimeout(() => zone.classList.remove('shake'), 500);
+  }
+}
+
+// === GAME 2: FIND IN TEXT ===
+const storyWords = "Siti sedang bermain di depan rumahnya pada pagi hari. Tiba-tiba, ia melihat seekor kucing yang tampak lapar dan lemah. Kucing itu duduk diam di dekat pagar. Siti merasa kasihan, lalu ia masuk ke rumah untuk mengambil makanan. Setelah itu, Siti memberikan makanan kepada kucing tersebut. Kucing itu makan dengan lahap dan terlihat sangat senang. Siti pun tersenyum melihatnya.";
+
+const g2Questions = [
+  { q: '1. Siapa tokoh cerita? 🤔', answer: ['Siti'] },
+  { q: '2. Kucing itu tampak bagaimana? 🐱', answer: ['lapar', 'dan', 'lemah.'] },
+  { q: '3. Di mana kucing duduk? 📍', answer: ['dekat', 'pagar.'] },
+  { q: '4. Siti masuk rumah untuk apa? 🍽️', answer: ['mengambil', 'makanan.'] },
+  { q: '5. Kucing terlihat bagaimana setelah makan? 😊', answer: ['sangat', 'senang.'] },
+];
+let g2Index = 0;
+let g2Found = [];
+
+function showGame2() {
+  showScreen('screenGame2');
+  g2Index = 0;
+  document.getElementById('g2Next').classList.add('hidden');
+  renderG2();
+}
+
+function renderG2() {
+  const container = document.getElementById('g2Story');
+  container.innerHTML = '';
+  const words = storyWords.split(' ');
+  const currentQ = g2Questions[g2Index];
+
+  words.forEach((word, i) => {
+    const span = document.createElement('span');
+    span.className = 'text-word';
+    span.textContent = word + ' ';
+    span.dataset.word = word;
+    span.dataset.idx = i;
+
+    // Check if previously answered
+    if (g2Found.includes(i)) {
+      span.classList.add('correct-word');
+    }
+
+    span.addEventListener('click', () => {
+      if (g2Index >= g2Questions.length) return;
+      const q = g2Questions[g2Index];
+      if (q.answer.includes(word)) {
+        span.classList.add('correct-word');
+        g2Found.push(i);
+        // check if all words of this answer found
+        const allFound = q.answer.every(w => {
+          const allSpans = container.querySelectorAll('.text-word');
+          return [...allSpans].some(s => s.dataset.word === w && s.classList.contains('correct-word'));
+        });
+        if (allFound) {
+          playCorrectSound();
+          addScore(10);
+          const rect = span.getBoundingClientRect();
+          spawnStar(rect.left, rect.top);
+          g2Index++;
+          if (g2Index < g2Questions.length) {
+            setTimeout(() => {
+              document.getElementById('g2Question').textContent = g2Questions[g2Index].q;
+              document.getElementById('g2Hint').textContent = 'Klik kata yang tepat di teks!';
+            }, 600);
+          } else {
+            document.getElementById('g2Question').textContent = '✅ Semua jawaban ditemukan! Hebat!';
+            document.getElementById('g2Hint').textContent = '';
+            document.getElementById('g2Next').classList.remove('hidden');
+          }
+        }
+      } else {
+        span.classList.add('wrong-word');
+        playWrongSound();
+        addScore(0);
+        setTimeout(() => span.classList.remove('wrong-word'), 600);
+      }
+    });
+    container.appendChild(span);
+  });
+
+  if (g2Index < g2Questions.length) {
+    document.getElementById('g2Question').textContent = g2Questions[g2Index].q;
+    document.getElementById('g2Hint').textContent = 'Klik kata yang tepat di teks!';
+  }
+}
+
+// === GAME 3: MULTIPLE CHOICE ===
+const g3Questions = [
+  { q: '1. Kapan Siti melihat kucing? ⏰', opts: ['Malam hari', 'Pagi hari', 'Sore hari'], correct: 1 },
+  { q: '2. Bagaimana keadaan kucing? 🐱', opts: ['Sehat dan kuat', 'Lapar dan lemah', 'Marah dan galak'], correct: 1 },
+  { q: '3. Di mana kucing duduk? 📍', opts: ['Di sekolah', 'Di taman bermain', 'Di dekat pagar'], correct: 2 },
+  { q: '4. Apa yang dilakukan Siti sebelum memberi makan? 🏠', opts: ['Bermain bola', 'Mengambil makanan di rumah', 'Tidur siang'], correct: 1 },
+  { q: '5. Apa yang dilakukan kucing setelah makan? 😋', opts: ['Tidur pulas', 'Lari pergi', 'Makan lahap dan terlihat senang'], correct: 2 },
+];
+let g3Index = 0;
+
+function showGame3() {
+  showScreen('screenGame3');
+  g3Index = 0;
+  renderG3();
+}
+
+function renderG3() {
+  if (g3Index >= g3Questions.length) {
+    showFinal();
+    return;
+  }
+  const q = g3Questions[g3Index];
+  document.getElementById('g3Question').textContent = q.q;
+  const optC = document.getElementById('g3Options');
+  optC.innerHTML = '';
+  document.getElementById('g3Next').classList.add('hidden');
+
+  const shuffled = q.opts.map((o, i) => ({text: o, idx: i}));
+  shuffle(shuffled);
+
+  shuffled.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-btn bg-white rounded-2xl p-4 text-left text-lg font-semibold text-gray-700 shadow';
+    btn.textContent = opt.text;
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('mc-correct') || btn.classList.contains('mc-wrong')) return;
+      // disable all
+      optC.querySelectorAll('.mc-btn').forEach(b => b.style.pointerEvents = 'none');
+
+      if (opt.idx === q.correct) {
+        btn.classList.add('mc-correct');
+        btn.textContent += ' ✅';
+        playCorrectSound();
+        addScore(10);
+        const rect = btn.getBoundingClientRect();
+        spawnStar(rect.left + rect.width/2, rect.top);
+      } else {
+        btn.classList.add('mc-wrong');
+        btn.textContent += ' ❌';
+        playWrongSound();
+        addScore(0);
+        // show correct
+        optC.querySelectorAll('.mc-btn').forEach(b => {
+          const bText = b.textContent.replace(' ❌','').replace(' ✅','');
+          if (bText === q.opts[q.correct]) {
+            b.classList.add('mc-correct');
+            b.textContent += ' ✅';
+          }
+        });
+      }
+
+      g3Index++;
+      if (g3Index < g3Questions.length) {
+        setTimeout(renderG3, 1200);
+      } else {
+        setTimeout(showFinal, 1200);
+      }
+    });
+    optC.appendChild(btn);
+  });
+}
+
+// === FINAL SCREEN ===
+function showFinal() {
+  showScreen('screenFinal');
+
+  // Stars decoration
+  const starsC = document.getElementById('finalStars');
+  starsC.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('div');
+    s.className = 'final-star';
+    s.textContent = ['⭐','🌟','✨'][i % 3];
+    s.style.left = Math.random() * 90 + 5 + '%';
+    s.style.top = Math.random() * 90 + 5 + '%';
+    s.style.animationDelay = Math.random() * 2 + 's';
+    starsC.appendChild(s);
+  }
+
+  document.getElementById('finalScore').textContent = score + ' / 150 ⭐';
+
+  let msg = '';
+  if (score >= 130) msg = '🎉 LUAR BIASA! Kamu hebat sekali! 🏆';
+  else if (score >= 100) msg = '👏 Bagus sekali! Kamu pintar! 🌟';
+  else if (score >= 60) msg = '😊 Cukup bagus! Ayo coba lagi untuk skor lebih tinggi!';
+  else msg = '💪 Jangan menyerah! Baca ceritanya lagi dan coba lagi ya!';
+
+  document.getElementById('finalMsg').textContent = msg;
+
+  // Confetti
+  if (score >= 100) {
+    for (let i = 0; i < 30; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + '%';
+        c.style.top = '-10px';
+        c.style.background = ['#FF5722','#2196F3','#FFEB3B','#4CAF50','#E91E63'][Math.floor(Math.random()*5)];
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }, i * 80);
+    }
+  }
+
+  playTone(523, 0.2, 'sine', 0.2);
+  setTimeout(() => playTone(659, 0.2, 'sine', 0.2), 200);
+  setTimeout(() => playTone(784, 0.4, 'sine', 0.25), 400);
+}
+
+// === UTILS ===
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// === ELEMENT SDK ===
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    const title = config.game_title || defaultConfig.game_title;
+    document.getElementById('mainTitle').textContent = title;
+
+    const font = config.font_family || defaultConfig.font_family;
+    const baseFontStack = 'Nunito, sans-serif';
+    document.body.style.fontFamily = `${font}, ${baseFontStack}`;
+
+    const baseSize = config.font_size || defaultConfig.font_size;
+    document.body.style.fontSize = baseSize + 'px';
+
+    // Colors
+    const bg = config.background_color || defaultConfig.background_color;
+    const surface = config.surface_color || defaultConfig.surface_color;
+    const text = config.text_color || defaultConfig.text_color;
+    const primary = config.primary_action_color || defaultConfig.primary_action_color;
+    const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+    document.documentElement.style.setProperty('--bg', bg);
+    document.querySelectorAll('.scene-card').forEach(el => {
+      el.style.backgroundColor = surface;
+      el.style.color = text;
+    });
+  },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({background_color: v}); }},
+      { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({surface_color: v}); }},
+      { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({text_color: v}); }},
+      { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: v => { config.primary_action_color = v; window.elementSdk.setConfig({primary_action_color: v}); }},
+      { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: v => { config.secondary_action_color = v; window.elementSdk.setConfig({secondary_action_color: v}); }},
+    ],
+    borderables: [],
+    fontEditable: {
+      get: () => config.font_family || defaultConfig.font_family,
+      set: v => { config.font_family = v; window.elementSdk.setConfig({font_family: v}); }
+    },
+    fontSizeable: {
+      get: () => config.font_size || defaultConfig.font_size,
+      set: v => { config.font_size = v; window.elementSdk.setConfig({font_size: v}); }
+    }
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['game_title', config.game_title || defaultConfig.game_title]
+  ])
+});
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e90423d060ad572',t:'MTc3NTY0MDY4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
